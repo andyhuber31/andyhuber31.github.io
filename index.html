@@ -4,8 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Andy Huber, CCNA | Personal Website</title>
-  <meta name="description" content="Andy Huber, Cisco Certified Network Associate (CCNA). A bit about me, my résumé, and projects and notes from my Cisco home lab.">
-
+  <meta name="description" content="Andy Huber, CCNA: physical Cisco home lab, OSPF troubleshooting, switching projects, and technical lab notes.">
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-H0VT97FYN4"></script>
   <script>
@@ -14,7 +13,6 @@
     gtag('js', new Date());
     gtag('config', 'G-H0VT97FYN4');
   </script>
-
   <link rel="stylesheet" href="portfolio.css">
 </head>
 <body>
@@ -33,7 +31,6 @@
         <a href="#contact">Contact</a>
       </nav>
     </header>
-
     <main id="main">
       <section id="about" aria-labelledby="about-heading">
         <h2 id="about-heading">About Me</h2>
@@ -41,7 +38,6 @@
         <p>I earned my Cisco Certified Network Associate (CCNA) certification in November 2026 and am working toward a move into networking. I use a physical Cisco lab at home to try things out and see how they work. I’m keeping notes here as I go.</p>
         <p>Outside of work and studying, I spend time with my family and watch Survivor.</p>
       </section>
-
       <section id="resume" aria-labelledby="resume-heading">
         <h2 id="resume-heading">Résumé</h2>
         <p>My résumé covers my work in financial operations and what I’ve been learning in my home lab.</p>
@@ -50,17 +46,23 @@
           <a class="button secondary" href="resume.pdf" download="Andy-Huber-Resume.pdf" data-resume-action="download">Download my résumé</a>
         </div>
       </section>
-
       <section id="projects" aria-labelledby="projects-heading">
         <h2 id="projects-heading">Projects</h2>
-        <p>I use guided exercises and troubleshooting practice to develop my networking skills and check the results in my lab. Recent work includes rebuilding switch uplinks, expanding routed connections, and checking configurations against command output.</p>
+        <p>I use guided exercises and troubleshooting practice to develop my networking skills and check the results in my lab. Recent work includes rebuilding switch uplinks, implementing OSPF on routed links, and comparing route advertisements across devices.</p>
         <div class="project-grid">
+          <article class="project-card">
+            <span class="badge">OSPF routing verified</span>
+            <h3>Troubleshooting a missing OSPF route</h3>
+            <p>Created a temporary loopback on Billy and investigated why John and Ringo did not learn its /32 route. After enabling OSPF on the interface, both routers installed the route. I compared the OSPF metrics and path choice.</p>
+            <ul class="tags"><li>OSPF</li><li>Routing tables</li><li>Cisco IOS</li></ul>
+            <a class="button secondary" href="lab-journal.html#ospf-missing-route-2026-12-07">Read the OSPF case study</a>
+          </article>
           <article class="project-card">
             <span class="badge">Five LACP bundles verified</span>
             <h3>Expanded Cisco home lab</h3>
             <p>Three routers and four switches connected with routed /30 links, VLAN trunks, and four-member EtherChannels. I tracked down suspended links and checked the physical neighbors against the configurations.</p>
             <ul class="tags"><li>LACP</li><li>Routing</li><li>HSRP</li></ul>
-            <a class="button secondary" href="home-lab.html">Explore the current lab</a>
+            <a class="button secondary" href="home-lab.html">Explore the lab</a>
           </article>
           <article class="project-card">
             <span class="badge">Troubleshooting notes</span>
@@ -75,19 +77,16 @@
             <a href="lab-journal.html#linux-practice-2026-11">Read my Linux notes</a>
           </article>
         </div>
-        <p class="note" style="margin-top:20px">Next in the lab: OSPF on the routed links, an endpoint NTP server, and a review of spanning-tree roots and failover. These are planned exercises.</p>
+        <p class="note" style="margin-top:20px">Next in the troubleshooting rotation: VLANs, STP, ACLs, and network automation. I’m also continuing to investigate OSPF path costs and test recovery procedures.</p>
       </section>
-
       <section id="contact" aria-labelledby="contact-heading">
         <h2 id="contact-heading">Contact</h2>
         <p><a href="mailto:andyhuber31@gmail.com">andyhuber31@gmail.com</a></p>
         <p><a href="https://www.linkedin.com/in/andyhuber31" target="_blank" rel="noopener">Find me on LinkedIn</a></p>
       </section>
     </main>
-
     <footer>Andy Huber · Mesa, Arizona</footer>
   </div>
-
   <!-- Track the two resume links separately in Google Analytics. -->
   <script>
     document.addEventListener('click', function(event) {
@@ -96,13 +95,9 @@
       var eventName = link.dataset.resumeAction === 'download'
         ? 'resume_download_click'
         : 'resume_view_click';
-      gtag('event', eventName, {
-        file_name: 'resume.pdf',
-        link_url: link.href
-      });
+      gtag('event', eventName, { file_name: 'resume.pdf', link_url: link.href });
     });
   </script>
-
   <!-- Cloudflare Web Analytics -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"07d99b23a81049009a8aa54aee724ecf"}'></script>
   <!-- End Cloudflare Web Analytics -->

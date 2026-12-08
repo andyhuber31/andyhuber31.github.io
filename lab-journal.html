@@ -1,325 +1,193 @@
 <!DOCTYPE html>
+<!DOCTYPE html>
+
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lab Journal | Andy Huber</title>
-  <meta name="description" content="Notes from Andy Huber’s home lab: Cisco routing, EtherChannels, spanning tree, remote access, and Linux practice.">
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-H0VT97FYN4"></script>
-  <script>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Lab Journal | Andy Huber</title>
+<meta content="Documented Cisco home-lab troubleshooting, including OSPF route propagation, LACP, STP, remote access, and Linux practice." name="description"/>
+<!-- Google tag (gtag.js) -->
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-H0VT97FYN4"></script>
+<script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
     gtag('config', 'G-H0VT97FYN4');
   </script>
-  <style>
-    :root {
-      color-scheme: dark;
-      --background: #0f172a;
-      --panel: #1e293b;
-      --border: #334155;
-      --text: #f1f5f9;
-      --muted: #cbd5e1;
-      --link: #7dd3fc;
-    }
-    * { box-sizing: border-box; }
-    html { scroll-padding-top: 24px; }
-    body {
-      margin: 0;
-      background: var(--background);
-      color: var(--text);
-      font-family: Arial, sans-serif;
-      line-height: 1.7;
-    }
-    .page { max-width: 960px; margin: 0 auto; padding: 48px 24px 24px; }
-    header { margin-bottom: 28px; }
-    .location {
-      margin: 0 0 8px;
-      font-size: 0.8rem;
-      font-weight: bold;
-      letter-spacing: 0.12em;
-      color: var(--link);
-    }
-    h1 { margin: 0; font-size: clamp(2.4rem, 7vw, 3.7rem); line-height: 1.15; }
-    .subtitle { margin: 12px 0 20px; color: var(--muted); }
-    h2 { margin: 0 0 12px; font-size: 1.65rem; line-height: 1.3; }
-    h3 { margin: 0 0 10px; font-size: 1.25rem; line-height: 1.4; }
-    p { margin: 0 0 16px; }
-    p:last-child { margin-bottom: 0; }
-    a { color: var(--link); text-underline-offset: 3px; }
-    a:hover { color: #bae6fd; }
-    a:focus-visible, summary:focus-visible, pre:focus-visible {
-      outline: 3px solid #7dd3fc;
-      outline-offset: 4px;
-    }
-    nav { display: flex; flex-wrap: wrap; gap: 10px; }
-    nav a {
-      padding: 6px 14px;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      text-decoration: none;
-      font-size: 0.95rem;
-    }
-    nav a:hover { background: var(--panel); }
-    section {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 28px;
-      margin: 24px 0;
-    }
-    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 0; }
-    .button {
-      display: inline-flex;
-      justify-content: center;
-      align-items: center;
-      padding: 10px 18px;
-      border: 1px solid #7dd3fc;
-      border-radius: 8px;
-      font-weight: bold;
-      text-decoration: none;
-      min-height: 44px;
-    }
-    .button.primary { background: #7dd3fc; color: #0f172a; }
-    .button.primary:hover { background: #bae6fd; }
-    .button.secondary:hover { background: #0f172a; }
-    .tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      list-style: none;
-      padding: 0;
-      margin: 16px 0;
-    }
-    .tags li {
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 3px 10px;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-    .lab-project + .lab-project {
-      margin-top: 32px;
-      padding-top: 28px;
-      border-top: 1px solid #475569;
-    }
-    .project-list { padding-left: 22px; margin: 16px 0 20px; }
-    .project-list li + li { margin-top: 4px; }
-    figure { margin: 20px 0 0; }
-    .diagram-link { display: block; border-radius: 12px; }
-    .diagram {
-      display: block;
-      width: 100%;
-      height: auto;
-      background: white;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-    }
-    figcaption, .snapshot, .note { font-size: 0.85rem; color: var(--muted); }
-    figcaption { margin-top: 10px; }
-    .results {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-      margin: 20px 0;
-    }
-    .results div {
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-    }
-    .results dt { color: var(--muted); font-size: 0.8rem; }
-    .results dd { margin: 4px 0 0; font-size: 1.1rem; font-weight: bold; }
-    .finding {
-      background: #0f172a;
-      border-left: 3px solid #7dd3fc;
-      border-radius: 0 8px 8px 0;
-      padding: 14px 16px;
-      margin: 18px 0;
-    }
-    .finding code, p code { overflow-wrap: anywhere; }
-    .evidence {
-      margin-top: 14px;
-      padding: 16px;
-      background: #0b1220;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-    }
-    .evidence summary { cursor: pointer; color: var(--link); font-weight: bold; }
-    .evidence[open] summary { margin-bottom: 14px; }
-    .evidence pre {
-      overflow: auto;
-      max-height: 420px;
-      white-space: pre;
-      margin: 0;
-      padding: 4px 0 8px;
-      font: 13px/1.6 Consolas, "Liberation Mono", monospace;
-      color: #e2e8f0;
-    }
-    footer { padding: 12px 0 20px; color: #94a3b8; font-size: 0.85rem; }
-    @media (max-width: 600px) {
-      .page { padding: 32px 16px 16px; }
-      section { padding: 20px; border-radius: 12px; }
-      .results { grid-template-columns: 1fr; }
-      .actions .button { flex: 1 1 180px; }
-      .evidence { padding: 12px; }
-    }
-  
-
-    nav a[aria-current="page"] { background: #7dd3fc; color: #0f172a; border-color: #7dd3fc; font-weight: bold; }
-    .entry-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 0 0 12px; color: var(--muted); font-size: 0.9rem; }
-    .badge { display: inline-block; border-radius: 999px; padding: 2px 11px; background: #422006; color: #fde68a; border: 1px solid #854d0e; font-size: 0.8rem; font-weight: bold; }
-    .journal-section + .journal-section { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--border); }
-    .table-wrap { overflow-x: auto; margin: 16px 0 20px; border: 1px solid var(--border); border-radius: 8px; }
-    table { width: 100%; border-collapse: collapse; min-width: 520px; font-size: 0.9rem; }
-    th, td { padding: 11px 13px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
-    th { background: #0f172a; color: var(--muted); font-size: 0.8rem; }
-    tr:last-child td { border-bottom: 0; }
-    .table-wrap:focus-visible { outline: 3px solid #7dd3fc; outline-offset: 4px; }
-    .status-list { margin: 14px 0 0; padding-left: 22px; }
-    .status-list li + li { margin-top: 10px; }
-    .back-link { display: inline-block; margin-bottom: 20px; }
-    .reference-list { margin: 0; padding-left: 22px; }
-    .reference-list li + li { margin-top: 8px; }
-    blockquote { margin: 16px 0; padding: 14px 18px; border-left: 3px solid #7dd3fc; background: #0f172a; border-radius: 0 8px 8px 0; }
-
-  
-    .location, .tags li, .results dt, .badge, th { font-size: .875rem; }
-    .project-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
-    .project-card { border:1px solid var(--border); border-radius:12px; padding:22px; background:#0f172a; }
-    .project-card p { color:var(--muted); }
-    .badge { display:inline-block; padding:3px 10px; border-radius:6px; font-weight:bold; margin-bottom:12px; background:#123b3b; color:#99f6e4; }
-    .badge.planned { background:#422006; color:#fde68a; }
-    .table-wrap { overflow-x:auto; border:1px solid var(--border); border-radius:10px; margin:18px 0; }
-    table { width:100%; border-collapse:collapse; min-width:580px; font-size:.95rem; }
-    th,td { text-align:left; padding:12px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
-    th { background:#0f172a; color:#cbd5e1; } tr:last-child td { border-bottom:0; }
-    .diagram { background:#0b1220; } .diagram-link { margin:16px 0; }
-    .topology { width:100%; display:block; border:1px solid var(--border); border-radius:12px; background:#0b1220; }
-    .skip-link { position:absolute;top:-80px;left:16px;background:#7dd3fc;color:#0f172a;padding:10px;z-index:10; }
-    .skip-link:focus { top:10px; }
-    pre { overflow-x:auto; background:#0b1220; padding:16px; border-radius:8px; font: .875rem/1.6 Consolas,monospace; }
-    .next-list li + li { margin-top:10px; }
-    @media(max-width:600px) { .project-grid { grid-template-columns:1fr; } .project-card { padding:18px; } }
-</style>
+<link href="portfolio.css" rel="stylesheet"/>
 </head>
-<body>
-  <div class="page">
-    <header>
-      <p class="location">ANDY HUBER · CCNA · CISCO HOME LAB</p>
-      <h1>My networking lab notes</h1>
-      <p class="subtitle">Notes from my Cisco home lab, before and after earning my CCNA.</p>
-      <nav aria-label="Main navigation">
-        <a href="index.html#about">About me</a>
-        <a href="index.html#resume">Résumé</a>
-        <a href="index.html#projects">Projects</a>
-        <a href="home-lab.html">Home Lab</a>
-        <a href="lab-journal.html" aria-current="page">Lab Journal</a>
-        <a href="index.html#contact">Contact</a>
-      </nav>
-    </header>
-    <main>
-      <a class="back-link" href="index.html">Back to my portfolio</a>
-
-      <section aria-labelledby="journal-about">
-        <h2 id="journal-about">What I’m working on</h2>
-        <p>I earned my CCNA in November 2026. I’m continuing to use my home lab to practice and learn. These are notes from things I’ve tried, along with the commands I used to check them.</p>
-        <p>I’m writing this down so I can come back later and remember what I did and why.</p>
-        <ul class="project-list">
-          <li><a href="#network-refresh-2026-11-16">November 16: Rebuilding uplinks and following the return path</a>.</li>
-          <li><a href="#linux-practice-2026-11">November: Linux practice with Bandit</a>.</li>
-          <li><a href="#ssh-return-route-2026-10-27">October 27: SSH troubleshooting — check the return route</a>.</li>
-          <li><a href="#stp-guards-2026-10-20">October 20: Watching spanning tree happen</a> — port states, Loop Guard, and Root Guard.</li>
-          <li><a href="#stp-lacp-2026-10-17">October 17: Spanning tree and LACP</a> — still working on this.</li>
-          <li><a href="#ntp-2026-10-12">October 12: Setting up NTP on Ubuntu</a>.</li>
-        </ul>
-      </section>
-
-<section id="network-refresh-2026-11-16" aria-labelledby="network-entry-title"><div class="entry-meta"><time datetime="2026-11-16">November 16, 2026</time><span class="badge">Routing and LACP</span></div><h2 id="network-entry-title">Rebuilding uplinks and following the return path</h2><p>My expanded lab has three routers and four switches. I compared CDP neighbors with the configured channel groups and found links to different switches mixed into one bundle on Paul. Some other ports were standalone or suspended because the remote switch had no matching LACP configuration.</p><p>After separating the neighbors into their own bundles and configuring Ringo’s member ports, all five switch-to-switch EtherChannels showed four bundled members. Port-channel numbers are local: Paul’s Po2 connects successfully to Ringo’s Po1.</p><details class="evidence"><summary>Excerpt: Paul’s verified EtherChannels</summary><pre tabindex="0">1  Po1(SU)  LACP  Gi1/0/13(P) Gi1/0/14(P) Gi1/0/15(P) Gi1/0/16(P)
-2  Po2(SU)  LACP  Gi1/0/17(P) Gi1/0/18(P) Gi1/0/19(P) Gi1/0/20(P)</pre></details><h3 style="margin-top:24px">Other fixes</h3><ul class="project-list"><li>Changed the 1841 configuration register to 0x2102 and verified the change after reload.</li><li>Enabled routing on George and verified George and Ringo could reach John using their VLAN 31 source addresses.</li><li>Configured Billy’s default toward John, then found an ER605 rule preventing remote access from my laptop.</li><li>Corrected the 1841’s Ringo-facing address to 172.31.31.9/30 so it matches Ringo’s 172.31.31.10/30 subnet. This correction was reported; a post-change ping is still worth recording.</li><li>Used host-specific SSH client exceptions to reach the older 1841’s SSH implementation.</li></ul><p><strong>Still planned:</strong> OSPF, endpoint NTP, STP root/backup choices, and HSRP forwarding failover tests.</p><p><a href="home-lab.html">Current topology and addressing tables</a></p></section>
-<section id="linux-practice-2026-11" aria-labelledby="linux-entry-title"><div class="entry-meta"><span>November 2026</span><span class="badge">Ongoing practice</span></div><h2 id="linux-entry-title">Small command-line lessons from Bandit</h2><p>I’m using OverTheWire Bandit to get more comfortable inspecting files and combining commands. I’m documenting concepts rather than passwords or challenge solutions.</p><ul class="project-list"><li><code>./-</code> names a file called <code>-</code> in the current directory, avoiding its interpretation as standard input by tools such as <code>cat</code>.</li><li>Quote or escape spaces in filenames, for example <code>cat "file with spaces"</code>.</li><li>A pipe sends one command’s standard output to the next command’s standard input.</li><li>Use <code>find</code>, <code>grep</code>, <code>file</code>, and manual pages to identify what a file contains before choosing how to read it.</li><li>Repeatedly compressed data takes a sequence of format checks and extraction steps.</li></ul></section>
-      <section id="ssh-return-route-2026-10-27" aria-labelledby="ssh-return-route-title">
-        <div class="entry-meta">
-          <time datetime="2026-10-27">October 27, 2026</time>
-          <span class="badge">SSH troubleshooting</span>
-        </div>
-        <h2 id="ssh-return-route-title">An SSH Troubleshooting Lesson: Check the Return Route</h2>
-        <p>While rebuilding my Cisco home lab for CCNA practice, I overlooked the default route on two devices and ran into the same remote-access problem.</p>
-        <p>My SSH connection would wait without reaching a login prompt. I initially focused on the SSH configuration: the local account, RSA keys, SSH version, and VTY lines.</p>
-        <p>Those settings looked correct. The management interfaces were also up/up.</p>
-        <p>The missing piece appeared in the routing table.</p>
-        <ul class="tags" aria-label="Lab technologies">
-          <li>CCNA</li><li>SSH</li><li>Routing</li><li>Cisco IOS</li>
-        </ul>
-
-        <div class="journal-section">
-          <h3>What I checked</h3>
-          <p>These commands helped narrow down the problem:</p>
-          <details class="evidence">
-            <summary>The troubleshooting commands</summary>
-            <pre tabindex="0" aria-label="Cisco IOS commands used to check SSH, interfaces, and routing"><code>show ip ssh
+<body><a class="skip-link" href="#main">Skip to content</a>
+<div class="page">
+<header>
+<p class="location">ANDY HUBER · CCNA · CISCO HOME LAB</p>
+<h1>My networking lab notes</h1>
+<p class="subtitle">Notes from my Cisco home lab, before and after earning my CCNA.</p>
+<nav aria-label="Main navigation">
+<a href="index.html#about">About me</a>
+<a href="index.html#resume">Résumé</a>
+<a href="index.html#projects">Projects</a>
+<a href="home-lab.html">Home Lab</a>
+<a aria-current="page" href="lab-journal.html">Lab Journal</a>
+<a href="index.html#contact">Contact</a>
+</nav>
+</header>
+<main id="main">
+<a class="back-link" href="index.html">Back to my portfolio</a>
+<section aria-labelledby="journal-about">
+<h2 id="journal-about">What I’m working on</h2>
+<p>I earned my CCNA in November 2026. I’m continuing to use my home lab to practice and learn. These are notes from things I’ve tried, along with the commands I used to check them.</p>
+<p>I’m writing this down so I can come back later and remember what I did and why.</p>
+<ul class="project-list"><li><a href="#ospf-missing-route-2026-12-07">December 7: Troubleshooting a missing OSPF route</a> — interface-level OSPF and path cost analysis.</li>
+<li><a href="#network-refresh-2026-11-16">November 16: Rebuilding uplinks and following the return path</a>.</li>
+<li><a href="#linux-practice-2026-11">November: Linux practice with Bandit</a>.</li>
+<li><a href="#ssh-return-route-2026-10-27">October 27: SSH troubleshooting — check the return route</a>.</li>
+<li><a href="#stp-guards-2026-10-20">October 20: Watching spanning tree happen</a> — port states, Loop Guard, and Root Guard.</li>
+<li><a href="#stp-lacp-2026-10-17">October 17: Spanning tree and LACP</a> — still working on this.</li>
+<li><a href="#ntp-2026-10-12">October 12: Setting up NTP on Ubuntu</a>.</li>
+</ul>
+</section>
+<section aria-labelledby="ospf-entry-title" id="ospf-missing-route-2026-12-07">
+<div class="entry-meta"><time datetime="2026-12-07">December 7, 2026</time><span class="badge">OSPF troubleshooting</span></div>
+<h2 id="ospf-entry-title">Troubleshooting a missing OSPF route</h2>
+<p>After earning my CCNA, I started a series of 30-minute troubleshooting exercises using my physical Cisco lab. In this exercise, I needed to explain why a new loopback address existed on one router but was missing from the OSPF routing tables on other devices.</p>
+<p>My original exercise called for creating the loopback on Ticket, but I actually configured it on Billy with a different test address. I kept investigating the same route-advertisement problem and verified the outcome using the routers' routing tables.</p>
+<div class="case-study-grid">
+<div><strong>Origin</strong>Billy (Cisco 2800-series router)</div>
+<div><strong>Temporary destination</strong><code>10.255.93.3/32</code> on Loopback99</div>
+<div><strong>Routing protocol</strong>OSPF process 31, area 0</div>
+<div><strong>Verification devices</strong>John (Cisco 1921) and Ringo (Catalyst 3560G)</div>
+</div>
+<div class="journal-section">
+<h3>The initial symptoms</h3>
+<p>I used <code>show ip interface brief</code> to confirm the loopback was <code>up/up</code>. I checked <code>show ip ospf neighbor</code> to verify existing OSPF adjacencies. The new address showed as a directly connected route on Billy, but I could not find an OSPF route for it on John or Ringo.</p>
+<p>That narrowed the problem: a healthy OSPF neighbor relationship does not mean every connected network is being advertised. I suspected the new loopback was not enabled for OSPF.</p>
+<details class="evidence"><summary>Diagnostic commands</summary><pre tabindex="0"><code>show ip interface brief
+show ip ospf neighbor
+show ip route
+show ip route ospf
+show ip ospf interface brief</code></pre></details>
+</div>
+<div class="journal-section">
+<h3>The configuration change</h3>
+<p>On Billy, I enabled OSPF process 31 in area 0 directly under the temporary loopback interface. This is an alternative to matching the interface with a <code>network</code> statement under <code>router ospf 31</code>.</p>
+<details class="evidence"><summary>Interface-level OSPF configuration</summary><pre tabindex="0"><code>interface Loopback99
+ ip address 10.255.93.3 255.255.255.255
+ ip ospf 31 area 0</code></pre></details>
+</div>
+<div class="journal-section">
+<h3>Before and after: routing-table evidence</h3>
+<p>Before the change, John's OSPF route output did not include <code>10.255.93.3/32</code>. After the change, both John and Ringo installed an OSPF route for the temporary address.</p>
+<details class="evidence"><summary>John — after the change</summary><pre tabindex="0"><code>O 10.255.93.3/32 [110/2] via 172.31.31.2, 00:00:12, GigabitEthernet0/0</code></pre></details>
+<details class="evidence"><summary>Ringo — after the change</summary><pre tabindex="0"><code>O 10.255.93.3/32 [110/3] via 172.31.31.13, 00:01:58, GigabitEthernet0/1</code></pre></details>
+<p>The first value in brackets is the administrative distance (110); the second is the OSPF metric (2 on John and 3 on Ringo). These captures establish that the prefix was successfully advertised and learned. I have not included a successful ping or traceroute capture, so I am not treating end-to-end reachability as separately verified.</p>
+</div>
+<div class="journal-section">
+<h3>Why did Ringo choose John?</h3>
+<p>Ringo has a direct routed connection to Ticket as well as John. I initially wondered whether the link to John was faster. I checked Ringo's two OSPF interfaces using <code>show ip ospf interface gigabitEthernet 0/1</code> and <code>show ip ospf interface gigabitEthernet 0/2</code>.</p>
+<div aria-label="Ringo OSPF interface costs" class="table-wrap" role="region" tabindex="0"><table><thead><tr><th scope="col">Ringo interface</th><th scope="col">Neighbor</th><th scope="col">OSPF cost</th><th scope="col">OSPF network type</th></tr></thead><tbody>
+<tr><td>Gi0/1 (172.31.31.14/30)</td><td>John (172.31.31.13)</td><td>1</td><td>Broadcast</td></tr>
+<tr><td>Gi0/2 (172.31.31.10/30)</td><td>Ticket (172.31.31.9)</td><td>1</td><td>Broadcast</td></tr>
+</tbody></table></div>
+<p>Both links have the same OSPF interface cost. OSPF chooses routes by total cost to the destination, not by the speed of one local link. Given my topology, Ringo's path through Ticket would also traverse John before reaching Billy, making it longer. I would need to compare all of the path's interface costs to calculate the precise alternative metric.</p>
+<p>Both interfaces also report network type <code>BROADCAST</code> and state <code>DR</code>. A future exercise could examine whether dedicated Ethernet transit links should use the OSPF point-to-point network type, without changing active links just to demonstrate it.</p>
+</div>
+<div class="journal-section">
+<h3>What I learned and what remains</h3>
+<ul class="project-list">
+<li>A FULL OSPF adjacency doesn't guarantee that all connected prefixes are advertised.</li>
+<li>Comparing the originating router's connected routes with neighbors' OSPF tables isolates missing advertisements.</li>
+<li><code>show ip ospf interface brief</code> is a more direct participation check than <code>show ip interface brief</code> alone.</li>
+<li>OSPF route selection depends on cumulative cost; both of Ringo's local interfaces have cost 1.</li>
+<li>I need to verify the intended device and address before applying even temporary lab changes.</li>
+</ul>
+<p class="note"><strong>Not yet documented:</strong> Successful end-to-end ping/traceroute results and removal of the temporary loopback after testing. The route-propagation fix is verified by the command output above; rollback is not presented as complete.</p>
+<details class="evidence"><summary>Planned rollback commands (Billy; only if Loopback99 was created solely for this exercise)</summary><pre tabindex="0"><code>configure terminal
+interface Loopback99
+ no ip ospf 31 area 0
+exit
+no interface Loopback99
+end
+show ip ospf neighbor
+show ip route ospf</code></pre></details>
+</div>
+</section><section aria-labelledby="network-entry-title" id="network-refresh-2026-11-16"><div class="entry-meta"><time datetime="2026-11-16">November 16, 2026</time><span class="badge">Routing and LACP</span></div><h2 id="network-entry-title">Rebuilding uplinks and following the return path</h2><p>My expanded lab has three routers and four switches. I compared CDP neighbors with the configured channel groups and found links to different switches mixed into one bundle on Paul. Some other ports were standalone or suspended because the remote switch had no matching LACP configuration.</p><p>After separating the neighbors into their own bundles and configuring Ringo’s member ports, all five switch-to-switch EtherChannels showed four bundled members. Port-channel numbers are local: Paul’s Po2 connects successfully to Ringo’s Po1.</p><details class="evidence"><summary>Excerpt: Paul’s verified EtherChannels</summary><pre tabindex="0">1  Po1(SU)  LACP  Gi1/0/13(P) Gi1/0/14(P) Gi1/0/15(P) Gi1/0/16(P)
+2  Po2(SU)  LACP  Gi1/0/17(P) Gi1/0/18(P) Gi1/0/19(P) Gi1/0/20(P)</pre></details><h3 style="margin-top:24px">Other fixes</h3><ul class="project-list"><li>Changed the 1841 configuration register to 0x2102 and verified the change after reload.</li><li>Enabled routing on George and verified George and Ringo could reach John using their VLAN 31 source addresses.</li><li>Configured Billy’s default toward John, then found an ER605 rule preventing remote access from my laptop.</li><li>Corrected the 1841’s Ringo-facing address to 172.31.31.9/30 so it matches Ringo’s 172.31.31.10/30 subnet. This correction was reported; a post-change ping is still worth recording.</li><li>Used host-specific SSH client exceptions to reach the older 1841’s SSH implementation.</li></ul><p><strong>Planned as of November 16:</strong> OSPF, endpoint NTP, STP root/backup choices, and HSRP forwarding failover tests.</p><p><a href="home-lab.html">Current topology and addressing tables</a></p></section>
+<section aria-labelledby="linux-entry-title" id="linux-practice-2026-11"><div class="entry-meta"><span>November 2026</span><span class="badge">Ongoing practice</span></div><h2 id="linux-entry-title">Small command-line lessons from Bandit</h2><p>I’m using OverTheWire Bandit to get more comfortable inspecting files and combining commands. I’m documenting concepts rather than passwords or challenge solutions.</p><ul class="project-list"><li><code>./-</code> names a file called <code>-</code> in the current directory, avoiding its interpretation as standard input by tools such as <code>cat</code>.</li><li>Quote or escape spaces in filenames, for example <code>cat "file with spaces"</code>.</li><li>A pipe sends one command’s standard output to the next command’s standard input.</li><li>Use <code>find</code>, <code>grep</code>, <code>file</code>, and manual pages to identify what a file contains before choosing how to read it.</li><li>Repeatedly compressed data takes a sequence of format checks and extraction steps.</li></ul></section>
+<section aria-labelledby="ssh-return-route-title" id="ssh-return-route-2026-10-27">
+<div class="entry-meta">
+<time datetime="2026-10-27">October 27, 2026</time>
+<span class="badge">SSH troubleshooting</span>
+</div>
+<h2 id="ssh-return-route-title">An SSH Troubleshooting Lesson: Check the Return Route</h2>
+<p>While rebuilding my Cisco home lab for CCNA practice, I overlooked the default route on two devices and ran into the same remote-access problem.</p>
+<p>My SSH connection would wait without reaching a login prompt. I initially focused on the SSH configuration: the local account, RSA keys, SSH version, and VTY lines.</p>
+<p>Those settings looked correct. The management interfaces were also up/up.</p>
+<p>The missing piece appeared in the routing table.</p>
+<ul aria-label="Lab technologies" class="tags">
+<li>CCNA</li><li>SSH</li><li>Routing</li><li>Cisco IOS</li>
+</ul>
+<div class="journal-section">
+<h3>What I checked</h3>
+<p>These commands helped narrow down the problem:</p>
+<details class="evidence">
+<summary>The troubleshooting commands</summary>
+<pre aria-label="Cisco IOS commands used to check SSH, interfaces, and routing" tabindex="0"><code>show ip ssh
 show ip interface brief
 show ip route</code></pre>
-          </details>
-          <p style="margin-top:16px;">SSH was enabled, and the intended IP addresses were assigned to active interfaces. However, the routing table showed:</p>
-          <details class="evidence">
-            <summary>The routing-table clue</summary>
-            <pre tabindex="0" aria-label="Routing-table excerpt showing no gateway of last resort"><code>Gateway of last resort is not set</code></pre>
-          </details>
-          <p style="margin-top:16px;">My home computer was on a different subnet. Neither device had a specific route or a default route covering that destination, so it lacked a path for sending replies back.</p>
-        </div>
-
-        <div class="journal-section">
-          <h3>The correction</h3>
-          <p>On John, my Cisco 1921 router, the next hop was the upstream Omada gateway:</p>
-          <details class="evidence">
-            <summary>John — default route through the Omada gateway</summary>
-            <pre tabindex="0" aria-label="Default-route configuration command for John"><code>ip route 0.0.0.0 0.0.0.0 192.168.31.1</code></pre>
-          </details>
-          <p style="margin-top:16px;">On Ringo, my Cisco 3560 operating as a Layer 3 switch, the next hop was Billy’s management interface:</p>
-          <details class="evidence">
-            <summary>Ringo — default route through Billy</summary>
-            <pre tabindex="0" aria-label="Default-route configuration command for Ringo"><code>ip route 0.0.0.0 0.0.0.0 10.31.31.3</code></pre>
-          </details>
-          <p style="margin-top:16px;">The commands followed the same pattern, but the next-hop address depended on each device’s position in the network.</p>
-          <p>A default route suited this lab topology. A specific route to my home subnet could also have provided the return path.</p>
-        </div>
-
-        <div class="journal-section">
-          <h3>What I’m taking forward</h3>
-          <p>My remote-access checks now include:</p>
-          <ol class="status-list">
-            <li>Verify the management IP address and interface state.</li>
-            <li>Check the VLAN and trunk path.</li>
-            <li>Verify a route back to the connecting computer.</li>
-            <li>Check the SSH service and authentication settings.</li>
-            <li>Retest access and save the working configuration.</li>
-          </ol>
-          <p class="finding">The most useful lesson was understanding why the missing route mattered: even when a request reaches its destination, the destination still needs a way to reply.</p>
-        </div>
-      </section>
-
-      <section id="stp-guards-2026-10-20" aria-labelledby="stp-guards-title">
-        <div class="entry-meta">
-          <time datetime="2026-10-20">October 20, 2026</time>
-          <span class="badge">STP lab</span>
-        </div>
-        <h2 id="stp-guards-title">Watching spanning tree happen</h2>
-        <p>I watched George go through listening, learning, and forwarding, then compared what happened with the spanning-tree guards enabled and disabled. Seeing the actual machine follow the steps I’d read about was very cool.</p>
-        <ul class="tags" aria-label="Lab technologies">
-          <li>CCNA</li><li>STP</li><li>VLAN 310</li><li>Loop Guard</li><li>Root Guard</li>
-        </ul>
-
-        <div class="journal-section">
-          <h3>Watching the port change states</h3>
-          <p>I left George with one port carrying VLAN 310 and watched Fa0/2 go through <code>Root LIS</code>, <code>Root LRN</code>, and <code>Root FWD</code>. The role stayed root while the state changed from listening to learning to forwarding.</p>
-          <p>In these captures, Fa0/2 is George’s path toward Paul, the root bridge at <code>0038.dff1.f380</code>. The root path cost is 19.</p>
-          <details class="evidence">
-            <summary>Fa0/2 as the root port — listening (LIS)</summary>
-            <pre tabindex="0" aria-label="Fa0/2 as the root port — listening (LIS)"><code>George-2960-U06#show span vlan 310
+</details>
+<p style="margin-top:16px;">SSH was enabled, and the intended IP addresses were assigned to active interfaces. However, the routing table showed:</p>
+<details class="evidence">
+<summary>The routing-table clue</summary>
+<pre aria-label="Routing-table excerpt showing no gateway of last resort" tabindex="0"><code>Gateway of last resort is not set</code></pre>
+</details>
+<p style="margin-top:16px;">My home computer was on a different subnet. Neither device had a specific route or a default route covering that destination, so it lacked a path for sending replies back.</p>
+</div>
+<div class="journal-section">
+<h3>The correction</h3>
+<p>On John, my Cisco 1921 router, the next hop was the upstream Omada gateway:</p>
+<details class="evidence">
+<summary>John — default route through the Omada gateway</summary>
+<pre aria-label="Default-route configuration command for John" tabindex="0"><code>ip route 0.0.0.0 0.0.0.0 192.168.31.1</code></pre>
+</details>
+<p style="margin-top:16px;">On Ringo, my Cisco 3560 operating as a Layer 3 switch, the next hop was Billy’s management interface:</p>
+<details class="evidence">
+<summary>Ringo — default route through Billy</summary>
+<pre aria-label="Default-route configuration command for Ringo" tabindex="0"><code>ip route 0.0.0.0 0.0.0.0 10.31.31.3</code></pre>
+</details>
+<p style="margin-top:16px;">The commands followed the same pattern, but the next-hop address depended on each device’s position in the network.</p>
+<p>A default route suited this lab topology. A specific route to my home subnet could also have provided the return path.</p>
+</div>
+<div class="journal-section">
+<h3>What I’m taking forward</h3>
+<p>My remote-access checks now include:</p>
+<ol class="status-list">
+<li>Verify the management IP address and interface state.</li>
+<li>Check the VLAN and trunk path.</li>
+<li>Verify a route back to the connecting computer.</li>
+<li>Check the SSH service and authentication settings.</li>
+<li>Retest access and save the working configuration.</li>
+</ol>
+<p class="finding">The most useful lesson was understanding why the missing route mattered: even when a request reaches its destination, the destination still needs a way to reply.</p>
+</div>
+</section>
+<section aria-labelledby="stp-guards-title" id="stp-guards-2026-10-20">
+<div class="entry-meta">
+<time datetime="2026-10-20">October 20, 2026</time>
+<span class="badge">STP lab</span>
+</div>
+<h2 id="stp-guards-title">Watching spanning tree happen</h2>
+<p>I watched George go through listening, learning, and forwarding, then compared what happened with the spanning-tree guards enabled and disabled. Seeing the actual machine follow the steps I’d read about was very cool.</p>
+<ul aria-label="Lab technologies" class="tags">
+<li>CCNA</li><li>STP</li><li>VLAN 310</li><li>Loop Guard</li><li>Root Guard</li>
+</ul>
+<div class="journal-section">
+<h3>Watching the port change states</h3>
+<p>I left George with one port carrying VLAN 310 and watched Fa0/2 go through <code>Root LIS</code>, <code>Root LRN</code>, and <code>Root FWD</code>. The role stayed root while the state changed from listening to learning to forwarding.</p>
+<p>In these captures, Fa0/2 is George’s path toward Paul, the root bridge at <code>0038.dff1.f380</code>. The root path cost is 19.</p>
+<details class="evidence">
+<summary>Fa0/2 as the root port — listening (LIS)</summary>
+<pre aria-label="Fa0/2 as the root port — listening (LIS)" tabindex="0"><code>George-2960-U06#show span vlan 310
 
 VLAN0310
   Spanning tree enabled protocol ieee
@@ -337,10 +205,10 @@ VLAN0310
 Interface           Role Sts Cost      Prio.Nbr Type
 ------------------- ---- --- --------- -------- --------------------------------
 Fa0/2               Root LIS 19        128.2    P2p</code></pre>
-          </details>
-          <details class="evidence">
-            <summary>Fa0/2 as the root port — learning (LRN)</summary>
-            <pre tabindex="0" aria-label="Fa0/2 as the root port — learning (LRN)"><code>George-2960-U06#show span vlan 310
+</details>
+<details class="evidence">
+<summary>Fa0/2 as the root port — learning (LRN)</summary>
+<pre aria-label="Fa0/2 as the root port — learning (LRN)" tabindex="0"><code>George-2960-U06#show span vlan 310
 
 VLAN0310
   Spanning tree enabled protocol ieee
@@ -358,10 +226,10 @@ VLAN0310
 Interface           Role Sts Cost      Prio.Nbr Type
 ------------------- ---- --- --------- -------- --------------------------------
 Fa0/2               Root LRN 19        128.2    P2p</code></pre>
-          </details>
-          <details class="evidence">
-            <summary>Fa0/2 as the root port — forwarding (FWD)</summary>
-            <pre tabindex="0" aria-label="Fa0/2 as the root port — forwarding (FWD)"><code>George-2960-U06#show span vlan 310
+</details>
+<details class="evidence">
+<summary>Fa0/2 as the root port — forwarding (FWD)</summary>
+<pre aria-label="Fa0/2 as the root port — forwarding (FWD)" tabindex="0"><code>George-2960-U06#show span vlan 310
 
 VLAN0310
   Spanning tree enabled protocol ieee
@@ -379,16 +247,15 @@ VLAN0310
 Interface           Role Sts Cost      Prio.Nbr Type
 ------------------- ---- --- --------- -------- --------------------------------
 Fa0/2               Root FWD 19        128.2    P2p</code></pre>
-          </details>
-        </div>
-
-        <div class="journal-section">
-          <h3>The Loop Guard test</h3>
-          <p>For this test, Po1 was still George’s root port. I enabled BPDU filtering on the root bridge and checked what happened with Loop Guard enabled on Fa0/2.</p>
-          <p>Fa0/2 showed <code>*LOOP_Inc</code> and stayed blocked. The inconsistent-port command also listed it as <code>Loop Inconsistent</code>.</p>
-          <details class="evidence">
-            <summary>Loop Guard enabled — LOOP_Inc and Loop Inconsistent</summary>
-            <pre tabindex="0" aria-label="Loop Guard enabled — LOOP_Inc and Loop Inconsistent"><code>George-2960-U06#show span vlan 310
+</details>
+</div>
+<div class="journal-section">
+<h3>The Loop Guard test</h3>
+<p>For this test, Po1 was still George’s root port. I enabled BPDU filtering on the root bridge and checked what happened with Loop Guard enabled on Fa0/2.</p>
+<p>Fa0/2 showed <code>*LOOP_Inc</code> and stayed blocked. The inconsistent-port command also listed it as <code>Loop Inconsistent</code>.</p>
+<details class="evidence">
+<summary>Loop Guard enabled — LOOP_Inc and Loop Inconsistent</summary>
+<pre aria-label="Loop Guard enabled — LOOP_Inc and Loop Inconsistent" tabindex="0"><code>George-2960-U06#show span vlan 310
 
 VLAN0310
   Spanning tree enabled protocol ieee
@@ -415,27 +282,26 @@ Name                 Interface                Inconsistency
 VLAN0310             FastEthernet0/2          Loop Inconsistent
 
 Number of inconsistent ports (segments) in the system : 1</code></pre>
-          </details>
-        </div>
-
-        <div class="journal-section">
-          <h3>Taking Loop Guard off</h3>
-          <p>I removed Loop Guard but kept BPDU filtering on. Before making the change, I predicted that Fa0/2 would move to forwarding. It did.</p>
-          <p>The snapshots caught it as alternate/blocking, then designated/listening, and finally designated/forwarding. Po1 stayed root/forwarding throughout these captures.</p>
-          <div class="table-wrap" tabindex="0" aria-label="Port roles after removing Loop Guard; scroll horizontally on small screens">
-            <table>
-              <caption class="note" style="text-align:left;padding:10px 13px;">The sequence I captured with BPDU filtering still enabled</caption>
-              <thead><tr><th scope="col">Snapshot</th><th scope="col">Fa0/2</th><th scope="col">Po1</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">First</th><td>Alternate · blocking</td><td>Root · forwarding</td></tr>
-                <tr><th scope="row">Next</th><td>Designated · listening</td><td>Root · forwarding</td></tr>
-                <tr><th scope="row">Last</th><td>Designated · forwarding</td><td>Root · forwarding</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <details class="evidence">
-            <summary>After removing Loop Guard — alternate/blocking</summary>
-            <pre tabindex="0" aria-label="After removing Loop Guard — alternate/blocking"><code>George-2960-U06#show span vlan 310
+</details>
+</div>
+<div class="journal-section">
+<h3>Taking Loop Guard off</h3>
+<p>I removed Loop Guard but kept BPDU filtering on. Before making the change, I predicted that Fa0/2 would move to forwarding. It did.</p>
+<p>The snapshots caught it as alternate/blocking, then designated/listening, and finally designated/forwarding. Po1 stayed root/forwarding throughout these captures.</p>
+<div aria-label="Port roles after removing Loop Guard; scroll horizontally on small screens" class="table-wrap" tabindex="0">
+<table>
+<caption class="note" style="text-align:left;padding:10px 13px;">The sequence I captured with BPDU filtering still enabled</caption>
+<thead><tr><th scope="col">Snapshot</th><th scope="col">Fa0/2</th><th scope="col">Po1</th></tr></thead>
+<tbody>
+<tr><th scope="row">First</th><td>Alternate · blocking</td><td>Root · forwarding</td></tr>
+<tr><th scope="row">Next</th><td>Designated · listening</td><td>Root · forwarding</td></tr>
+<tr><th scope="row">Last</th><td>Designated · forwarding</td><td>Root · forwarding</td></tr>
+</tbody>
+</table>
+</div>
+<details class="evidence">
+<summary>After removing Loop Guard — alternate/blocking</summary>
+<pre aria-label="After removing Loop Guard — alternate/blocking" tabindex="0"><code>George-2960-U06#show span vlan 310
 
 VLAN0310
   Spanning tree enabled protocol ieee
@@ -454,10 +320,10 @@ Interface           Role Sts Cost      Prio.Nbr Type
 ------------------- ---- --- --------- -------- --------------------------------
 Fa0/2               Altn BLK 19        128.2    P2p
 Po1                 Root FWD 5         128.56   P2p</code></pre>
-          </details>
-          <details class="evidence">
-            <summary>After removing Loop Guard — designated/listening</summary>
-            <pre tabindex="0" aria-label="After removing Loop Guard — designated/listening"><code>George-2960-U06#show span vlan 310
+</details>
+<details class="evidence">
+<summary>After removing Loop Guard — designated/listening</summary>
+<pre aria-label="After removing Loop Guard — designated/listening" tabindex="0"><code>George-2960-U06#show span vlan 310
 
 VLAN0310
   Spanning tree enabled protocol ieee
@@ -476,10 +342,10 @@ Interface           Role Sts Cost      Prio.Nbr Type
 ------------------- ---- --- --------- -------- --------------------------------
 Fa0/2               Desg LIS 19        128.2    P2p
 Po1                 Root FWD 5         128.56   P2p</code></pre>
-          </details>
-          <details class="evidence">
-            <summary>After removing Loop Guard — designated/forwarding</summary>
-            <pre tabindex="0" aria-label="After removing Loop Guard — designated/forwarding"><code>George-2960-U06#show span vlan 310
+</details>
+<details class="evidence">
+<summary>After removing Loop Guard — designated/forwarding</summary>
+<pre aria-label="After removing Loop Guard — designated/forwarding" tabindex="0"><code>George-2960-U06#show span vlan 310
 
 VLAN0310
   Spanning tree enabled protocol ieee
@@ -498,16 +364,15 @@ Interface           Role Sts Cost      Prio.Nbr Type
 ------------------- ---- --- --------- -------- --------------------------------
 Fa0/2               Desg FWD 19        128.2    P2p
 Po1                 Root FWD 5         128.56   P2p</code></pre>
-          </details>
-          <p class="finding">This comparison helped Loop Guard make more sense to me. I could see the port stay blocked with it enabled, then reach forwarding after I removed it.</p>
-        </div>
-
-        <div class="journal-section">
-          <h3>Trying Root Guard</h3>
-          <p>I also saw <code>*ROOT_Inc</code> after enabling Root Guard on Fa0/2. Enabling it was the only change I made for that test. The inconsistent-port command listed Fa0/2 as <code>Root Inconsistent</code>, while Po1 was still root/forwarding.</p>
-          <details class="evidence">
-            <summary>Root Guard enabled — ROOT_Inc and Root Inconsistent</summary>
-            <pre tabindex="0" aria-label="Root Guard enabled — ROOT_Inc and Root Inconsistent"><code>George-2960-U06#show spanning-tree vlan 310
+</details>
+<p class="finding">This comparison helped Loop Guard make more sense to me. I could see the port stay blocked with it enabled, then reach forwarding after I removed it.</p>
+</div>
+<div class="journal-section">
+<h3>Trying Root Guard</h3>
+<p>I also saw <code>*ROOT_Inc</code> after enabling Root Guard on Fa0/2. Enabling it was the only change I made for that test. The inconsistent-port command listed Fa0/2 as <code>Root Inconsistent</code>, while Po1 was still root/forwarding.</p>
+<details class="evidence">
+<summary>Root Guard enabled — ROOT_Inc and Root Inconsistent</summary>
+<pre aria-label="Root Guard enabled — ROOT_Inc and Root Inconsistent" tabindex="0"><code>George-2960-U06#show spanning-tree vlan 310
 
 VLAN0310
   Spanning tree enabled protocol ieee
@@ -534,58 +399,53 @@ Name                 Interface                Inconsistency
 VLAN0310             FastEthernet0/2          Root Inconsistent
 
 Number of inconsistent ports (segments) in the system : 1</code></pre>
-          </details>
-          <p style="margin-top:16px;">I’m still working on understanding where I would use Root Guard, but seeing it happen gives me something concrete to connect to the explanation.</p>
-        </div>
-
-        <div class="journal-section">
-          <h3>What stuck with me</h3>
-          <p>Changing a setting and watching the result was more useful than just memorizing what the feature does. The best part was making a prediction and seeing the switch do what I expected.</p>
-          <p class="note">These are captures from separate parts of the lab. Po1 was still the root port during the guard tests; Fa0/2 was the root port in the one-port test. I’ve left out command help and repeated learning-state output.</p>
-        </div>
-      </section>
-
-      <section id="stp-lacp-2026-10-17" aria-labelledby="entry-title">
-        <div class="entry-meta">
-          <time datetime="2026-10-17">October 17, 2026</time>
-          <span class="badge">Work in progress</span>
-        </div>
-        <h2 id="entry-title">Working through spanning tree and LACP</h2>
-        <p>I’m working through spanning tree using Paul, Ringo, and George. I started by checking the links and port roles before adding another connection between the switches. This entry covers that starting point.</p>
-        <ul class="tags" aria-label="Lab technologies">
-          <li>CCNA</li><li>STP</li><li>LACP</li><li>802.1Q</li><li>VLAN 310</li>
-        </ul>
-
-        <div class="journal-section">
-          <h3>What I wanted to check</h3>
-          <p>I want to understand why a switch becomes the root and why each port ends up with its role. I’m also looking at how STP handles a port-channel made up of several cables.</p>
-          <p class="finding">The bigger exercise uses VLAN 310 and a direct Paul–George link. I’m keeping the starting output here so I can compare it with the next stage.</p>
-        </div>
-
-        <div class="journal-section">
-          <h3>The setup</h3>
-          <p>I started with Paul connected to Ringo through Po2, and Ringo connected to George through Po1. Each port-channel has eight physical links. At this point there was no direct Paul–George connection.</p>
-          <div class="table-wrap" tabindex="0" aria-label="Switch connection table; scroll horizontally on small screens">
-            <table>
-              <caption class="note" style="text-align:left;padding:10px 13px;">Switch links at the start of the lab</caption>
-              <thead><tr><th scope="col">Connection</th><th scope="col">Logical interface</th><th scope="col">Members</th><th scope="col">Status</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">Paul ↔ Ringo</th><td>Po2 on both switches</td><td>8 physical links</td><td>Layer 2, in use</td></tr>
-                <tr><th scope="row">Ringo ↔ George</th><td>Po1 on both switches</td><td>8 physical links</td><td>Layer 2, in use</td></tr>
-                <tr><th scope="row">Paul ↔ George</th><td>To be added</td><td>Not yet recorded</td><td>Planned</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="note">This table covers the links between the three switches.</p>
-        </div>
-
-        <div class="journal-section">
-          <h3>What I expected</h3>
-          <blockquote>I expected STP to see each EtherChannel as one link, even though there are eight cables in it.</blockquote>
-          <p>That matches what I saw on Paul. The EtherChannel output lists all eight members, and the spanning-tree output shows Po2 as one root port.</p>
-          <details class="evidence">
-            <summary>Paul’s EtherChannel output</summary>
-            <pre tabindex="0" aria-label="Paul EtherChannel summary excerpt"><code>Paul-2960X-U05#show etherchannel summ
+</details>
+<p style="margin-top:16px;">I’m still working on understanding where I would use Root Guard, but seeing it happen gives me something concrete to connect to the explanation.</p>
+</div>
+<div class="journal-section">
+<h3>What stuck with me</h3>
+<p>Changing a setting and watching the result was more useful than just memorizing what the feature does. The best part was making a prediction and seeing the switch do what I expected.</p>
+<p class="note">These are captures from separate parts of the lab. Po1 was still the root port during the guard tests; Fa0/2 was the root port in the one-port test. I’ve left out command help and repeated learning-state output.</p>
+</div>
+</section>
+<section aria-labelledby="entry-title" id="stp-lacp-2026-10-17">
+<div class="entry-meta">
+<time datetime="2026-10-17">October 17, 2026</time>
+<span class="badge">Work in progress</span>
+</div>
+<h2 id="entry-title">Working through spanning tree and LACP</h2>
+<p>I’m working through spanning tree using Paul, Ringo, and George. I started by checking the links and port roles before adding another connection between the switches. This entry covers that starting point.</p>
+<ul aria-label="Lab technologies" class="tags">
+<li>CCNA</li><li>STP</li><li>LACP</li><li>802.1Q</li><li>VLAN 310</li>
+</ul>
+<div class="journal-section">
+<h3>What I wanted to check</h3>
+<p>I want to understand why a switch becomes the root and why each port ends up with its role. I’m also looking at how STP handles a port-channel made up of several cables.</p>
+<p class="finding">The bigger exercise uses VLAN 310 and a direct Paul–George link. I’m keeping the starting output here so I can compare it with the next stage.</p>
+</div>
+<div class="journal-section">
+<h3>The setup</h3>
+<p>I started with Paul connected to Ringo through Po2, and Ringo connected to George through Po1. Each port-channel has eight physical links. At this point there was no direct Paul–George connection.</p>
+<div aria-label="Switch connection table; scroll horizontally on small screens" class="table-wrap" tabindex="0">
+<table>
+<caption class="note" style="text-align:left;padding:10px 13px;">Switch links at the start of the lab</caption>
+<thead><tr><th scope="col">Connection</th><th scope="col">Logical interface</th><th scope="col">Members</th><th scope="col">Status</th></tr></thead>
+<tbody>
+<tr><th scope="row">Paul ↔ Ringo</th><td>Po2 on both switches</td><td>8 physical links</td><td>Layer 2, in use</td></tr>
+<tr><th scope="row">Ringo ↔ George</th><td>Po1 on both switches</td><td>8 physical links</td><td>Layer 2, in use</td></tr>
+<tr><th scope="row">Paul ↔ George</th><td>To be added</td><td>Not yet recorded</td><td>Planned</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">This table covers the links between the three switches.</p>
+</div>
+<div class="journal-section">
+<h3>What I expected</h3>
+<blockquote>I expected STP to see each EtherChannel as one link, even though there are eight cables in it.</blockquote>
+<p>That matches what I saw on Paul. The EtherChannel output lists all eight members, and the spanning-tree output shows Po2 as one root port.</p>
+<details class="evidence">
+<summary>Paul’s EtherChannel output</summary>
+<pre aria-label="Paul EtherChannel summary excerpt" tabindex="0"><code>Paul-2960X-U05#show etherchannel summ
 Flags:  D - down        P - bundled in port-channel
         I - stand-alone s - suspended
         H - Hot-standby (LACP only)
@@ -606,27 +466,26 @@ Group  Port-channel  Protocol    Ports
 2      Po2(SU)         LACP      Gi1/0/5(P)  Gi1/0/7(P)  Gi1/0/9(P)
                                  Gi1/0/11(P) Gi1/0/13(P) Gi1/0/15(P)
                                  Gi1/0/17(P) Gi1/0/19(P)</code></pre>
-          </details>
-        </div>
-
-        <div class="journal-section">
-          <h3>What the switches showed</h3>
-          <p>George was the root for VLAN 31. All three switches pointed to its address, <code>0008.30d2.1100</code>. The priority shown was <code>32799</code>: the base priority of 32768 plus VLAN 31.</p>
-          <div class="table-wrap" tabindex="0" aria-label="VLAN 31 spanning-tree baseline table; scroll horizontally on small screens">
-            <table>
-              <caption class="note" style="text-align:left;padding:10px 13px;">VLAN 31 at the start of the lab</caption>
-              <thead><tr><th scope="col">Switch</th><th scope="col">STP mode</th><th scope="col">Role / root port</th><th scope="col">Reported root path cost</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">George · 2960</th><td>PVST+</td><td>Root bridge</td><td>Root itself</td></tr>
-                <tr><th scope="row">Ringo · 3560</th><td>Rapid PVST+</td><td>Po1 · root, forwarding</td><td>5</td></tr>
-                <tr><th scope="row">Paul · 2960X</th><td>PVST+</td><td>Po2 · root, forwarding</td><td>10</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p>On Ringo, Po1 was the root port and Po2 was designated. Both were forwarding. There wasn’t a blocked switch-to-switch path in this starting setup.</p>
-          <details class="evidence">
-            <summary>George’s spanning-tree output</summary>
-            <pre tabindex="0" aria-label="George VLAN 31 spanning-tree output"><code>George-2960-U06#show span vlan 31
+</details>
+</div>
+<div class="journal-section">
+<h3>What the switches showed</h3>
+<p>George was the root for VLAN 31. All three switches pointed to its address, <code>0008.30d2.1100</code>. The priority shown was <code>32799</code>: the base priority of 32768 plus VLAN 31.</p>
+<div aria-label="VLAN 31 spanning-tree baseline table; scroll horizontally on small screens" class="table-wrap" tabindex="0">
+<table>
+<caption class="note" style="text-align:left;padding:10px 13px;">VLAN 31 at the start of the lab</caption>
+<thead><tr><th scope="col">Switch</th><th scope="col">STP mode</th><th scope="col">Role / root port</th><th scope="col">Reported root path cost</th></tr></thead>
+<tbody>
+<tr><th scope="row">George · 2960</th><td>PVST+</td><td>Root bridge</td><td>Root itself</td></tr>
+<tr><th scope="row">Ringo · 3560</th><td>Rapid PVST+</td><td>Po1 · root, forwarding</td><td>5</td></tr>
+<tr><th scope="row">Paul · 2960X</th><td>PVST+</td><td>Po2 · root, forwarding</td><td>10</td></tr>
+</tbody>
+</table>
+</div>
+<p>On Ringo, Po1 was the root port and Po2 was designated. Both were forwarding. There wasn’t a blocked switch-to-switch path in this starting setup.</p>
+<details class="evidence">
+<summary>George’s spanning-tree output</summary>
+<pre aria-label="George VLAN 31 spanning-tree output" tabindex="0"><code>George-2960-U06#show span vlan 31
 
 VLAN0031
   Spanning tree enabled protocol ieee
@@ -644,10 +503,10 @@ Interface           Role Sts Cost      Prio.Nbr Type
 ------------------- ---- --- --------- -------- --------------------------------
 Fa0/1               Desg FWD 19        128.1    P2p
 Po1                 Desg FWD 5         128.56   P2p</code></pre>
-          </details>
-          <details class="evidence">
-            <summary>Ringo’s spanning-tree output</summary>
-            <pre tabindex="0" aria-label="Ringo VLAN 31 spanning-tree output"><code>Ringo-3560-U07#show span vlan 31
+</details>
+<details class="evidence">
+<summary>Ringo’s spanning-tree output</summary>
+<pre aria-label="Ringo VLAN 31 spanning-tree output" tabindex="0"><code>Ringo-3560-U07#show span vlan 31
 
 VLAN0031
   Spanning tree enabled protocol rstp
@@ -666,10 +525,10 @@ Interface           Role Sts Cost      Prio.Nbr Type
 ------------------- ---- --- --------- -------- --------------------------------
 Po1                 Root FWD 5         128.56   P2p Peer(STP)
 Po2                 Desg FWD 5         128.64   P2p Peer(STP)</code></pre>
-          </details>
-          <details class="evidence">
-            <summary>Paul’s spanning-tree output</summary>
-            <pre tabindex="0" aria-label="Paul VLAN 31 spanning-tree output"><code>Paul-2960X-U05#show spanning-tree vlan 31
+</details>
+<details class="evidence">
+<summary>Paul’s spanning-tree output</summary>
+<pre aria-label="Paul VLAN 31 spanning-tree output" tabindex="0"><code>Paul-2960X-U05#show spanning-tree vlan 31
 
 VLAN0031
   Spanning tree enabled protocol ieee
@@ -688,49 +547,46 @@ Interface           Role Sts Cost      Prio.Nbr Type
 ------------------- ---- --- --------- -------- --------------------------------
 Gi1/0/1             Desg FWD 4         128.1    P2p
 Po2                 Root FWD 5         128.464  P2p</code></pre>
-          </details>
-          <p class="note" style="margin-top:14px;">These are excerpts from October 17. I’ve left out login banners and repeated commands.</p>
-        </div>
-
-        <div class="journal-section">
-          <h3>A few things I’m learning</h3>
-          <ul class="project-list">
-            <li>I need to compare the whole bridge ID when figuring out the root. Priority comes first, then the MAC address if the priorities match. It isn’t based on which switch was configured first.</li>
-            <li>Eight cables in an EtherChannel still show up as one logical port in STP. That’s different from having a separate path through another switch.</li>
-            <li>The eight members are bundled, but I haven’t measured how traffic is spread across them. The switch uses a hash to choose a member, so I’m not assuming they all carry equal traffic.</li>
-          </ul>
-        </div>
-
-        <div class="journal-section">
-          <h3>What I want to add next</h3>
-          <ol class="status-list">
-            <li>The VLAN 310 output from each switch, including its root and port roles.</li>
-            <li>My prediction before adding the Paul–George link.</li>
-            <li>The output afterward, with an explanation of what changed.</li>
-          </ol>
-          <p class="note" style="margin-top:16px;">This entry records the VLAN 31 starting point. My <a href="#stp-guards-2026-10-20">October 20 notes</a> cover the later VLAN 310 port-state and guard tests.</p>
-        </div>
-      </section>
-
-      <section id="ntp-2026-10-12" aria-labelledby="ntp-entry-title">
-        <div class="entry-meta">
-          <time datetime="2026-10-12">October 12, 2026</time>
-          <span class="badge">NTP setup</span>
-        </div>
-        <h2 id="ntp-entry-title">Setting up NTP on Ubuntu</h2>
-        <p>I set up chrony on my Ubuntu node so the Cisco devices in my lab could use it as a time server. I wanted their clocks using the same time source so it would be easier to compare log entries when troubleshooting.</p>
-        <p>I checked that Ubuntu was getting time from its upstream servers, then looked at the client list to see whether the lab devices were sending it NTP requests.</p>
-        <h3>What I saw</h3>
-        <ul class="project-list">
-          <li>Ubuntu reported stratum 3 and a normal leap status.</li>
-          <li>It had selected <code>91.189.91.113</code> as its upstream time source.</li>
-          <li>Six lab addresses were sending NTP requests. The client table showed zero dropped NTP requests for those addresses.</li>
-        </ul>
-        <p>The client list shows that requests reached Ubuntu. Checking each Cisco device’s NTP status is a separate step.</p>
-        <p class="snapshot">Saved output from October 12, Arizona time. The reference timestamp below is in UTC, where it was already October 13.</p>
-      <details class="evidence">
-            <summary>Checking Ubuntu’s clock</summary>
-            <pre tabindex="0" aria-label="chronyc tracking output"><code>$ chronyc -n tracking
+</details>
+<p class="note" style="margin-top:14px;">These are excerpts from October 17. I’ve left out login banners and repeated commands.</p>
+</div>
+<div class="journal-section">
+<h3>A few things I’m learning</h3>
+<ul class="project-list">
+<li>I need to compare the whole bridge ID when figuring out the root. Priority comes first, then the MAC address if the priorities match. It isn’t based on which switch was configured first.</li>
+<li>Eight cables in an EtherChannel still show up as one logical port in STP. That’s different from having a separate path through another switch.</li>
+<li>The eight members are bundled, but I haven’t measured how traffic is spread across them. The switch uses a hash to choose a member, so I’m not assuming they all carry equal traffic.</li>
+</ul>
+</div>
+<div class="journal-section">
+<h3>What I want to add next</h3>
+<ol class="status-list">
+<li>The VLAN 310 output from each switch, including its root and port roles.</li>
+<li>My prediction before adding the Paul–George link.</li>
+<li>The output afterward, with an explanation of what changed.</li>
+</ol>
+<p class="note" style="margin-top:16px;">This entry records the VLAN 31 starting point. My <a href="#stp-guards-2026-10-20">October 20 notes</a> cover the later VLAN 310 port-state and guard tests.</p>
+</div>
+</section>
+<section aria-labelledby="ntp-entry-title" id="ntp-2026-10-12">
+<div class="entry-meta">
+<time datetime="2026-10-12">October 12, 2026</time>
+<span class="badge">NTP setup</span>
+</div>
+<h2 id="ntp-entry-title">Setting up NTP on Ubuntu</h2>
+<p>I set up chrony on my Ubuntu node so the Cisco devices in my lab could use it as a time server. I wanted their clocks using the same time source so it would be easier to compare log entries when troubleshooting.</p>
+<p>I checked that Ubuntu was getting time from its upstream servers, then looked at the client list to see whether the lab devices were sending it NTP requests.</p>
+<h3>What I saw</h3>
+<ul class="project-list">
+<li>Ubuntu reported stratum 3 and a normal leap status.</li>
+<li>It had selected <code>91.189.91.113</code> as its upstream time source.</li>
+<li>Six lab addresses were sending NTP requests. The client table showed zero dropped NTP requests for those addresses.</li>
+</ul>
+<p>The client list shows that requests reached Ubuntu. Checking each Cisco device’s NTP status is a separate step.</p>
+<p class="snapshot">Saved output from October 12, Arizona time. The reference timestamp below is in UTC, where it was already October 13.</p>
+<details class="evidence">
+<summary>Checking Ubuntu’s clock</summary>
+<pre aria-label="chronyc tracking output" tabindex="0"><code>$ chronyc -n tracking
 Reference ID    : 5BBD5B71 (91.189.91.113)
 Stratum         : 3
 Ref time (UTC)  : Tue Oct 13 02:58:14 2026
@@ -744,10 +600,10 @@ Root delay      : 0.127366856 seconds
 Root dispersion : 0.003854245 seconds
 Update interval : 1025.3 seconds
 Leap status     : Normal</code></pre>
-          </details>
-          <details class="evidence">
-            <summary>The upstream time sources</summary>
-            <pre tabindex="0" aria-label="chronyc sources output"><code>$ chronyc -n sources -v
+</details>
+<details class="evidence">
+<summary>The upstream time sources</summary>
+<pre aria-label="chronyc sources output" tabindex="0"><code>$ chronyc -n sources -v
 
   .-- Source mode  '^' = server, '=' = peer, '#' = local clock.
  / .- Source state '*' = current best, '+' = combined, '-' = not combined,
@@ -764,10 +620,10 @@ MS Name/IP address         Stratum Poll Reach LastRx Last sample
 ^+ 91.189.91.112                 2  10   377   797   -445us[ -445us] +/-   64ms
 ^* 91.189.91.113                 2  10   377   811   +460us[ +501us] +/-   67ms
 ^- 185.125.190.121               2  10   377   849  +2173us[+2214us] +/-   75ms</code></pre>
-          </details>
-          <details class="evidence">
-            <summary>Requests from the lab devices</summary>
-            <pre tabindex="0" aria-label="chronyc clients output"><code>$ sudo chronyc -n clients
+</details>
+<details class="evidence">
+<summary>Requests from the lab devices</summary>
+<pre aria-label="chronyc clients output" tabindex="0"><code>$ sudo chronyc -n clients
 Hostname                      NTP   Drop Int IntL Last     Cmd   Drop Int  Last
 ===============================================================================
 10.31.31.31                   172      0   6   -    57       0      0   -     -
@@ -777,21 +633,21 @@ Hostname                      NTP   Drop Int IntL Last     Cmd   Drop Int  Last
 10.31.62.7                    175      0   6   -    62       0      0   -     -
 10.31.31.93                   127      0   6   -     0       0      0   -     -
 127.0.0.1                       0      0   -   -     -       7      0   2     5</code></pre>
-          </details>
-          </section><section aria-labelledby="references-heading">
-        <h2 id="references-heading">Related reading</h2>
-        <ul class="reference-list">
-          <li><a href="https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst2960/software/release/12-2_55_se/configuration/guide/scg_2960/swstp.html" target="_blank" rel="noopener">Cisco Catalyst 2960: Configuring STP</a></li>
-          <li><a href="https://www.cisco.com/c/en/us/support/docs/lan-switching/etherchannel/12023-4.html" target="_blank" rel="noopener">Cisco: EtherChannel Load Balance and Redundancy</a></li>
-          <li><a href="https://www.cisco.com/c/en/us/support/docs/lan-switching/spanning-tree-protocol-stp-8021d/218321-configure-stp-with-loop-guard-and-bpdu-s.html" target="_blank" rel="noopener">Cisco: STP Loop Guard and UDLD</a></li>
-          <li><a href="https://www.cisco.com/c/en/us/support/docs/lan-switching/spanning-tree-protocol/10588-74.html" target="_blank" rel="noopener">Cisco: STP Root Guard</a></li>
-        </ul>
-      </section>
-    </main>
-    <footer>Andy Huber · <a href="index.html">Portfolio</a> · <a href="mailto:andyhuber31@gmail.com">Contact</a></footer>
-  </div>
-  <!-- Cloudflare Web Analytics -->
-  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"07d99b23a81049009a8aa54aee724ecf"}'></script>
-  <!-- End Cloudflare Web Analytics -->
+</details>
+</section><section aria-labelledby="references-heading">
+<h2 id="references-heading">Related reading</h2>
+<ul class="reference-list">
+<li><a href="https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst2960/software/release/12-2_55_se/configuration/guide/scg_2960/swstp.html" rel="noopener" target="_blank">Cisco Catalyst 2960: Configuring STP</a></li>
+<li><a href="https://www.cisco.com/c/en/us/support/docs/lan-switching/etherchannel/12023-4.html" rel="noopener" target="_blank">Cisco: EtherChannel Load Balance and Redundancy</a></li>
+<li><a href="https://www.cisco.com/c/en/us/support/docs/lan-switching/spanning-tree-protocol-stp-8021d/218321-configure-stp-with-loop-guard-and-bpdu-s.html" rel="noopener" target="_blank">Cisco: STP Loop Guard and UDLD</a></li>
+<li><a href="https://www.cisco.com/c/en/us/support/docs/lan-switching/spanning-tree-protocol/10588-74.html" rel="noopener" target="_blank">Cisco: STP Root Guard</a></li>
+</ul>
+</section>
+</main>
+<footer>Andy Huber · <a href="index.html">Portfolio</a> · <a href="mailto:andyhuber31@gmail.com">Contact</a></footer>
+</div>
+<!-- Cloudflare Web Analytics -->
+<script data-cf-beacon='{"token":"07d99b23a81049009a8aa54aee724ecf"}' src="https://static.cloudflareinsights.com/beacon.min.js" type="module"></script>
+<!-- End Cloudflare Web Analytics -->
 </body>
 </html>
